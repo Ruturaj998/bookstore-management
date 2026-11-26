@@ -8,9 +8,9 @@ const mongoose = require("mongoose");
 const port = process.env.PORT || 5000;
 require('dotenv').config()
 
-app.use(express.json());
+app.use(express.json({ limit: '768kb' }));
 app.use(cors({
-    origin: ['http://localhost:5173', '[::1]:5173'], // You can (and you need to) add your vercel/heroku URL here
+    origin: (process.env.FRONTEND_ORIGINS || 'http://localhost:5173').split(',').map((origin) => origin.trim()),
     credentials: true
 }))
 
@@ -23,6 +23,7 @@ app.use("/api/books", bookRoutes)
 app.use("/api/orders", orderRoutes)
 app.use("/api/auth", userRoutes)
 app.use("/api/admin", adminRoutes)
+app.use("/api/newsletter", require("./src/newsletter"));
 
 async function main() {
   await mongoose.connect(process.env.DB_URL);

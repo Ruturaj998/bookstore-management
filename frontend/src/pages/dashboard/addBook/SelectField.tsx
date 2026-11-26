@@ -1,24 +1,25 @@
-import type { UseFormRegister } from "react-hook-form";
+import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
 
-interface SelectFieldProps {
+interface SelectFieldProps<T extends FieldValues> {
   label: string;
-  name: string;
+  name: Path<T>;
   options: { value: string; label: string }[];
-  register: UseFormRegister<any>;
+  register: UseFormRegister<T>;
 }
 
-const SelectField: React.FC<SelectFieldProps> = ({
+const SelectField = <T extends FieldValues>({
   label,
   name,
   options,
   register,
-}) => {
+}: SelectFieldProps<T>) => {
   return (
     <div className="mb-4">
-      <label className="block text-sm font-semibold text-gray-700">
+      <label htmlFor={name} className="block text-sm font-semibold text-gray-700">
         {label}
       </label>
       <select
+        id={name}
         {...register(name, { required: true })}
         className="w-full p-2 border rounded-md focus:outline-none focus:ring focus:border-blue-300"
       >

@@ -1,11 +1,11 @@
-const mongoose = require('mongoose');
+const verifyAdminToken = require('../middleware/verifyAdminToken');
 const express = require('express');
 const Order = require('../orders/order.model');
 const Book = require('../books/book.model');
 const router = express.Router();
 
 
-router.get("/", async (req, res) => {
+router.get("/", verifyAdminToken, async (req, res) => {
     try {
         const totalOrders = await Order.countDocuments();
         const totalSales = await Order.aggregate([

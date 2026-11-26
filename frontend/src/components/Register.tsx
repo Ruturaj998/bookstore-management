@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 import { FaGoogle } from "react-icons/fa";
 import { useForm } from "react-hook-form";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const Register = () => {
   const [message, setMessage] = useState("");
@@ -21,7 +21,7 @@ const Register = () => {
   const onSubmit = async (data: FormData): Promise<void> => {
     try {
       await registerUser(data.email, data.password);
-      alert("User registered successfully!");
+      navigate("/login", { replace: true, state: { notice: "Check your email to verify your account, then sign in." } });
     } catch (error) {
       setMessage("Please provide a valid email and password");
       console.error(error);

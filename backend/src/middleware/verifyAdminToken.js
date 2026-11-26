@@ -8,8 +8,8 @@ const verifyAdminToken =  (req, res, next) => {
         return res.status(401).json({ message: 'Access Denied. No token provided' });
     }
     jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) {
-            return res.status(403).json({ message: 'Invalid credientials' });
+        if (err || user?.role !== 'admin') {
+            return res.status(403).json({ message: 'Invalid admin credentials' });
         }
         req.user = user;
         next();

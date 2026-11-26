@@ -1,6 +1,6 @@
 import { useGetOrderByEmailQuery } from "../../redux/features/orders/ordersApi";
 import { Link, useLocation } from "react-router";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const OrderPage = () => {
   const { currentUser } = useAuth();
@@ -13,6 +13,7 @@ const OrderPage = () => {
     phone: string;
     totalPrice: number;
     address: {
+      street?: string;
       city: string;
       state: string;
       country: string;
@@ -25,7 +26,7 @@ const OrderPage = () => {
     data: orders = [] as Order[],
     isLoading,
     isError,
-  } = useGetOrderByEmailQuery(currentUser?.email || "");
+  } = useGetOrderByEmailQuery(currentUser?.email, { skip: !currentUser?.email });
   if (!currentUser) return <div>Please log in to view your orders.</div>;
   if (isLoading) return <div>Loading...</div>;
   if (isError) return <div>Error geting orders data</div>;
@@ -50,7 +51,7 @@ const OrderPage = () => {
               <h3 className="font-semibold mt-2">Address:</h3>
               <p>
                 {" "}
-                {order.address.city}, {order.address.state},{" "}
+                {order.address.street && order.address.street + ', '}{order.address.city}, {order.address.state},{" "}
                 {order.address.country}, {order.address.zipcode}
               </p>
               <h3 className="font-semibold mt-2">Products Id:</h3>

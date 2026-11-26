@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { useCreateOrderMutation } from "../../redux/features/orders/ordersApi";
 import { clearCart } from "../../redux/features/cart/cartSlice";
 import type { store } from "../../redux/store";
@@ -34,8 +34,11 @@ export default function CheckoutPage() {
       await createOrder({ name, phone, address, email: currentUser.email, productIds: books.map((book) => book._id), totalPrice: total }).unwrap();
       dispatch(clearCart());
       navigate("/orders", { replace: true, state: { placed: true } });
-    } catch {
-      setError("root", { message: "Could not place your order. Your cart is still available." });
+    } catch (error) {
+      const data = error && typeof error === "object" && "data" in error ? error.data : null;
+      const message = data && typeof data === "object" && "message" in data && typeof data.message === "string"
+        ? data.message : "Could not place your order. Your cart is still available.";
+      setError("root", { message });
     }
   };
 

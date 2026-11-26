@@ -1,4 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { AuthContext, type Account } from "./useAuth";
+import ordersApi from "../redux/features/orders/ordersApi";
+import { store } from "../redux/store";
 import { readLocal } from "../utils/preview";
 import { auth } from "../firebase/firebase.config";
 import {
@@ -8,46 +11,13 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  type User,
-  type UserCredential,
+  sendEmailVerification,
 } from "firebase/auth";
 
-type Account = Pick<User, "email" | "displayName" | "photoURL">;
 const demoAccount: Account = { email: "reader@example.test", displayName: "Demo Reader", photoURL: null };
-
-const AuthContext = createContext<{
-  enterDemo: () => void;
-  currentUser: Account | null;
-  loading: boolean;
-  registerUser: (email: string, password: string) => Promise<UserCredential>;
-  loginUser: (email: string, password: string) => Promise<UserCredential>;
-  signInWithGoogle: () => Promise<UserCredential>;
-  logout: () => Promise<void>;
-}>({
-  enterDemo: () => {},
-  currentUser: null,
-  loading: true,
-  registerUser: async () => {
-    throw new Error("registerUser function not implemented");
-  },
-  loginUser: async () => {
-    throw new Error("loginUser function not implemented");
-  },
-  signInWithGoogle: async () => {
-    throw new Error("signInWithGoogle function not implemented");
-  },
-  logout: async () => {
-    throw new Error("logout function not implemented");
-  },
-});
-
-export const useAuth = () => {
-  return useContext(AuthContext);
-};
 
 const googleProvider = new GoogleAuthProvider();
 
-import type { ReactNode } from "react";
 
 export const AuthProvide = ({ children }: { children: ReactNode }) => {
   const [currentUser, setCurrentUser] = useState<Account | null>(() => !auth && readLocal("bookstore.demo", false) ? demoAccount : null);
@@ -61,7 +31,13 @@ export const AuthProvide = ({ children }: { children: ReactNode }) => {
 
   const registerUser = async (email: string, password: string) => {
     if (!auth) throw new Error("Firebase is not configured");
-    return await createUserWithEmailAndPassword(auth, email, password);
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    try {
+      await sendEmailVerification(credential.user);
+    } finally {
+      await signOut(auth);
+    }
+    return credential;
   };
 
   const loginUser = async (email: string, password: string) => {
@@ -83,17 +59,9 @@ export const AuthProvide = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      store.dispatch(ordersApi.util.resetApiState());
       setCurrentUser(user);
       setLoading(false);
-
-      if (user) {
-        const { email, displayName, photoURL } = user;
-        console.log({
-          email,
-          username: displayName,
-          photo: photoURL,
-        });
-      }
     });
 
     return () => unsubscribe();

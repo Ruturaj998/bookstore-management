@@ -1,14 +1,22 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { isPreview, readLocal } from "../../../utils/preview";
+import { auth } from "../../../firebase/firebase.config";
 import getBaseUrl from "../../../utils/baseURL";
 
 
-const remoteQuery = fetchBaseQuery({ baseUrl: `${getBaseUrl()}/api/orders`, credentials: "include" });
+const remoteQuery = fetchBaseQuery({ baseUrl: `${getBaseUrl()}/api/orders`, credentials: "include", prepareHeaders: async (headers) => {
+    const token = await auth?.currentUser?.getIdToken();
+    if (token) headers.set("Authorization", "Bearer " + token);
+    return headers;
+} });
 
 const ordersApi = createApi({
     reducerPath: 'ordersApi',
     baseQuery: async (args, api, options) => {
-        if (!isPreview) return remoteQuery(args, api, options);
+        if (!isPreview) {
+            const remoteArgs = args.method === "POST" ? args : { ...args, url: "/me" };
+            return remoteQuery(remoteArgs, api, options);
+        }
         const orders = readLocal<Array<{ email: string }>>("bookstore.demoOrders", []);
         if (args.method === "POST") {
             const order = { ...args.body, _id: crypto.randomUUID(), createdAt: new Date().toISOString() };
@@ -30,7 +38,7 @@ const ordersApi = createApi({
         }),
         getOrderByEmail: (builder.query) ({
             query: (email) => ({
-                url: `/email/${email}`
+                url: `/email/${encodeURIComponent(email)}`
             }),
             providesTags: ['Orders']
         })

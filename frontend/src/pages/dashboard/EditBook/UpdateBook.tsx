@@ -1,13 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import InputField from "../addBook/InputField";
 import SelectField from "../addBook/SelectField";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router";
-import { useFetchBookByIdQuery } from "../../../redux/features/books/booksApi";
+import { useFetchBookByIdQuery, useUpdateBookMutation } from "../../../redux/features/books/booksApi";
 import Loading from "../../../components/Loading";
 import Swal from "sweetalert2";
-import axios from "axios";
-import getBaseUrl from "../../../utils/baseURL";
+import { coverTypes, readCover } from "../../../utils/readCover";
 
 const UpdateBook = () => {
   const { id } = useParams();
@@ -15,10 +14,12 @@ const UpdateBook = () => {
     data: bookData,
     isLoading,
     isError,
-    refetch,
   } = useFetchBookByIdQuery(id);
 
-  const { register, handleSubmit, setValue } = useForm<UpdateBookFormData>();
+  const [updateBook] = useUpdateBookMutation();
+  const [cover, setCover] = useState<File | null>(null);
+  const [formError, setFormError] = useState("");
+  const { register, handleSubmit, setValue, formState: { isSubmitting } } = useForm<UpdateBookFormData>();
   useEffect(() => {
     if (bookData) {
       setValue("title", bookData.title);
@@ -27,7 +28,6 @@ const UpdateBook = () => {
       setValue("trending", bookData.trending);
       setValue("oldPrice", bookData.oldPrice);
       setValue("newPrice", bookData.newPrice);
-      setValue("coverImage", bookData.coverImage);
     }
   }, [bookData, setValue]);
 
@@ -38,7 +38,6 @@ const UpdateBook = () => {
     trending: boolean;
     oldPrice: string | number;
     newPrice: string | number;
-    coverImage?: string;
   }
 
   interface UpdateBookPayload {
@@ -48,10 +47,11 @@ const UpdateBook = () => {
     trending: boolean;
     oldPrice: number;
     newPrice: number;
-    coverImage: string;
   }
 
   const onSubmit = async (data: UpdateBookFormData) => {
+    if (!id) return;
+    setFormError("");
     const updateBookData: UpdateBookPayload = {
       title: data.title,
       description: data.description,
@@ -59,15 +59,10 @@ const UpdateBook = () => {
       trending: data.trending,
       oldPrice: Number(data.oldPrice),
       newPrice: Number(data.newPrice),
-      coverImage: data.coverImage || bookData.coverImage,
     };
     try {
-      await axios.put(`${getBaseUrl()}/api/books/edit/${id}`, updateBookData, {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
+      const coverImage = cover ? await readCover(cover) : undefined;
+      await updateBook({ ...updateBookData, id, coverImage }).unwrap();
       Swal.fire({
         title: "Book Updated",
         text: "Your book is updated successfully!",
@@ -77,10 +72,8 @@ const UpdateBook = () => {
         cancelButtonColor: "#d33",
         confirmButtonText: "Yes, It's Okay!",
       });
-      await refetch();
-    } catch {
-      console.log("Failed to update book.");
-      alert("Failed to update book.");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Failed to update book.");
     }
   };
   if (isLoading) return <Loading />;
@@ -147,16 +140,16 @@ const UpdateBook = () => {
           register={register}
         />
 
-        <InputField
-          label="Cover Image URL"
-          name="coverImage"
-          type="text"
-          placeholder="Cover Image URL"
-          register={register}
-        />
+        <label className="mb-4 block">
+          Replace cover (optional)
+          <input type="file" accept={coverTypes} className="block w-full"
+            onChange={(event) => setCover(event.target.files?.[0] ?? null)} />
+        </label>
+        {formError && <p role="alert" className="text-red-500">{formError}</p>}
 
         <button
           type="submit"
+          disabled={isSubmitting}
           className="w-full py-2 bg-blue-500 text-white font-bold rounded-md"
         >
           Update Book

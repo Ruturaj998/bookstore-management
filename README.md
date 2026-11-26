@@ -24,7 +24,7 @@ A full-stack bookstore application built with **React**, **Redux Toolkit**, **Ex
 - **Book Management**: View, add, edit, and delete books from the inventory (admin feature).
 - **Cart Functionality**: Users can add/remove books from their cart and proceed to checkout.
 - **Real-time Analytics**: **Chart.js** integration for displaying sales and inventory statistics.
-- **Firebase Integration**: Image uploads for book covers.
+- **Book covers**: Admin uploads for JPEG, PNG, and WebP images.
 - **Responsive UI**: Styled with **Tailwind CSS** and interactive elements via **SweetAlert2**.
 - **RESTful API**: Efficient API endpoints with **Express.js**.
 
@@ -38,7 +38,7 @@ A full-stack bookstore application built with **React**, **Redux Toolkit**, **Ex
 - **Axios** (API requests)
 - **Chart.js** (analytics visualization)
 - **Tailwind CSS** (modern styling)
-- **Firebase** (image storage)
+- **Firebase** (customer authentication)
 
 ### Backend
 
@@ -57,7 +57,7 @@ Developing **MERN Bookstore** helped me enhance my skills in:
 - Managing global state efficiently with **Redux Toolkit**.
 - Working with **MongoDB & Mongoose** for dynamic data storage.
 - Visualizing data using **Chart.js**.
-- Handling **file uploads** via **Firebase**.
+- Handling book cover uploads through the admin dashboard.
 - Writing clean and maintainable API endpoints with **Express.js**.
 
 ## Useful Resources
@@ -71,3 +71,12 @@ Developing **MERN Bookstore** helped me enhance my skills in:
 ## Acknowledgments
 
 This project is a step forward in mastering **Full-stack development**. Thanks to the open-source community for providing valuable libraries and resources that made this project possible.
+
+## Running against real services
+
+- Copy the backend and frontend `.env.example` files to `.env` in their respective directories. Set the MongoDB URL, a strong admin JWT secret, and the same Firebase project ID on both sides.
+- Add the deployed storefront origin to `FRONTEND_ORIGINS` and set `VITE_API_URL` in the storefront build if the API runs on a different origin.
+- Customer order requests require a verified Firebase email. New orders are assigned to the authenticated Firebase UID. For legacy orders without a UID, verify ownership before assigning their `customerUid` in MongoDB.
+- Admin accounts use the `admin` role and a bcrypt password hash. Reset any older plaintext admin passwords before enabling admin access.
+- Set `RESEND_API_KEY` to enable live newsletter signups for verified account emails. Create and send broadcasts through Resend separately.
+- The local dev demo works without Firebase or MongoDB, with orders and newsletter preferences saved in the current browser.

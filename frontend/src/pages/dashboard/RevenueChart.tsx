@@ -18,30 +18,15 @@ ChartJS.register(
   Legend
 );
 
-const RevenueChart = () => {
-  const revenueData = [
-    500, 700, 800, 600, 750, 900, 650, 870, 960, 1020, 1100, 1150,
-  ];
+const RevenueChart = ({ monthlySales }: { monthlySales: Array<{ _id: string; totalSales: number }> }) => {
+  const months = monthlySales.slice(-12);
 
   const data = {
-    labels: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+    labels: months.map(({ _id }) => _id),
     datasets: [
       {
         label: "Revenue (USD)",
-        data: revenueData,
+        data: months.map(({ totalSales }) => totalSales),
         backgroundColor: "rgba(34, 197, 94, 0.7)",
         borderColor: "rgba(34, 197, 94, 1)",
         borderWidth: 1,
@@ -72,9 +57,7 @@ const RevenueChart = () => {
       <h2 className="text-center text-2xl font-bold text-gray-800 mb-4">
         Monthly Revenue
       </h2>
-      <div className="hidden md:block">
-        <Bar data={data} options={options} className="" />
-      </div>
+      {months.length ? <Bar data={data} options={options} /> : <p className="text-center">No sales recorded yet.</p>}
     </div>
   );
 };

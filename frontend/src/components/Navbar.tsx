@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { FiBookOpen, FiHeart, FiSearch, FiShoppingBag, FiUser } from "react-icons/fi";
 import { useSelector } from "react-redux";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import type { store } from "../redux/store";
 
 export default function Navbar() {

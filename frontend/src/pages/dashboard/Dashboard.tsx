@@ -7,10 +7,13 @@ import RevenueChart from "./RevenueChart";
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   interface DashboardData {
     totalBooks?: number;
     totalSales?: number;
-    trendingBooks?: string;
+    trendingBooks?: number;
+    monthlySales?: Array<{ _id: string; totalSales: number }>;
     totalOrders?: number;
   }
 
@@ -27,16 +30,18 @@ const Dashboard = () => {
         });
 
         setData(response.data);
+      } catch {
+        setFailed(true);
+      } finally {
         setLoading(false);
-      } catch (error) {
-        console.error("Error:", error);
       }
     };
 
     fetchData();
-  }, []);
+  }, [attempt]);
 
   if (loading) return <Loading />;
+  if (failed) return <p role="alert" className="p-6">Could not load dashboard stats. <button className="underline" onClick={() => { setFailed(false); setLoading(true); setAttempt((value) => value + 1); }}>Try again</button></p>;
 
   return (
     <>
@@ -135,7 +140,7 @@ const Dashboard = () => {
           </div>
           <div className="p-4 flex-grow">
             <div className="flex items-center justify-center h-full px-4 py-16 text-gray-400 text-3xl font-semibold bg-gray-100 border-2 border-gray-200 border-dashed rounded-md">
-              <RevenueChart />
+              <RevenueChart monthlySales={data.monthlySales ?? []} />
             </div>
           </div>
         </div>

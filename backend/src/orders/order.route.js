@@ -1,10 +1,9 @@
-const express = require('express');
-const { createAOrder, getOrderByEmail } = require('./order.controller');
+const express = require("express");
+const { createAOrder, getMyOrders } = require("./order.controller");
+const verifyCustomer = require("../middleware/verifyCustomer");
 
-const router =  express.Router();
-
-router.post("/", createAOrder);
-
-router.get("/email/:email", getOrderByEmail);
+const router = express.Router();
+router.post("/", verifyCustomer, createAOrder);
+router.get("/me", verifyCustomer, getMyOrders);
 
 module.exports = router;

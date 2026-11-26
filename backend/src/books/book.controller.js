@@ -1,8 +1,21 @@
 const Book = require("./book.model");
 
+function validCover(value) {
+    if (typeof value !== "string") return false;
+    if (/^[\w.-]+\.png$/i.test(value)) return true;
+    const match = value.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+    if (!match) return false;
+    const bytes = Buffer.from(match[2], "base64");
+    if (bytes.length > 262144 || bytes.toString("base64") !== match[2]) return false;
+    if (match[1] === "jpeg") return bytes.length > 3 && bytes.subarray(0, 3).toString("hex") === "ffd8ff";
+    if (match[1] === "png") return bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
+    return bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+}
+
 const postABook = async (req, res) => {
     try {
-        const newBook = await Book({...req.body});
+        if (!validCover(req.body?.coverImage)) return res.status(400).json({ message: "Invalid book cover." });
+        const newBook = new Book(req.body);
         await newBook.save();
         res.status(200).send({message: "Book posted successfully", book: newBook})
     } catch (error) {
@@ -27,7 +40,7 @@ const getSingleBook = async (req, res) => {
         const {id} = req.params;
         const book =  await Book.findById(id);
         if(!book){
-            res.status(404).send({message: "Book not Found!"})
+            return res.status(404).send({message: "Book not Found!"})
         }
         res.status(200).send(book)
         
@@ -41,9 +54,10 @@ const getSingleBook = async (req, res) => {
 const UpdateBook = async (req, res) => {
     try {
         const {id} = req.params;
-        const updatedBook =  await Book.findByIdAndUpdate(id, req.body, {new: true});
+        if (req.body?.coverImage !== undefined && !validCover(req.body.coverImage)) return res.status(400).json({ message: "Invalid book cover." });
+        const updatedBook = await Book.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
         if(!updatedBook) {
-            res.status(404).send({message: "Book is not Found!"})
+            return res.status(404).send({message: "Book is not Found!"})
         }
         res.status(200).send({
             message: "Book updated successfully",
@@ -60,7 +74,7 @@ const deleteABook = async (req, res) => {
         const {id} = req.params;
         const deletedBook =  await Book.findByIdAndDelete(id);
         if(!deletedBook) {
-            res.status(404).send({message: "Book is not Found!"})
+            return res.status(404).send({message: "Book is not Found!"})
         }
         res.status(200).send({
             message: "Book deleted successfully",

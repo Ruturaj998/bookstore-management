@@ -9,7 +9,9 @@ const orderSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    customerUid: { type: String, index: true },
     address: {
+        street: String,
         city: {
             type: String,
             required: true,
@@ -19,7 +21,7 @@ const orderSchema = new mongoose.Schema({
         zipcode: String,
     },
     phone: {
-        type: Number,
+        type: String,
         required: true,
     },
     productIds:[

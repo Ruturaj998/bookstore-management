@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 import { FaGoogle } from "react-icons/fa";
 import { useForm } from "react-hook-form";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const Login = () => {
   const [message, setMessage] = useState("");
@@ -21,8 +21,7 @@ const Login = () => {
   const onSubmit = async (data: LoginFormInputs) => {
     try {
       await loginUser(data.email, data.password);
-      alert("Login successful!");
-      navigate("/");
+      navigate(location.state?.from ?? "/");
     } catch (error) {
       setMessage("Please provide a valid email and password");
       console.error(error);
@@ -32,8 +31,7 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     try {
       await signInWithGoogle();
-      alert("Login successful!");
-      navigate("/");
+      navigate(location.state?.from ?? "/");
     } catch (error) {
       alert("Google sign in failed!");
       console.error(error);
@@ -54,6 +52,7 @@ const Login = () => {
     <div className="h-[calc(100vh-120px)] flex justify-center items-center ">
       <div className="w-full max-w-sm mx-auto bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
         <h2 className="text-xl font-semibold mb-4">Please Login</h2>
+        {location.state?.notice && <p role="status" className="mb-4 text-sm">{location.state.notice}</p>}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-4">

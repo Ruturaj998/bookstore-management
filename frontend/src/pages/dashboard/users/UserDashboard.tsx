@@ -1,6 +1,6 @@
 import { FiArrowRight, FiHeart, FiShoppingBag } from "react-icons/fi";
 import { Link } from "react-router";
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from "../../../context/useAuth";
 import { useFetchAllBooksQuery } from "../../../redux/features/books/booksApi";
 import { useGetOrderByEmailQuery } from "../../../redux/features/orders/ordersApi";
 import type { Book } from "../../books/BookCard";

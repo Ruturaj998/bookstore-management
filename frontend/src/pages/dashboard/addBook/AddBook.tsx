@@ -1,3 +1,4 @@
+import { coverHelp, coverTypes, readCover } from "../../../utils/readCover";
 import { useState } from "react";
 import InputField from "./InputField";
 import SelectField from "./SelectField";
@@ -15,16 +16,19 @@ import { useAddBookMutation } from "../../../redux/features/books/booksApi";
 import Swal from "sweetalert2";
 
 const AddBook = () => {
-  const { register, handleSubmit, reset } = useForm<FormData>();
-  const [addBook, isLoading] = useAddBookMutation();
-  const [imageFileName, setimageFileName] = useState("");
+  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<FormData>();
+  const [addBook] = useAddBookMutation();
+  const [cover, setCover] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [coverError, setCoverError] = useState("");
   const onSubmit = async (data: FormData) => {
-    const newBookData = {
-      ...data,
-      coverImage: imageFileName,
-    };
+    if (!cover) {
+      setCoverError(coverHelp);
+      return;
+    }
     try {
-      await addBook(newBookData).unwrap();
+      const coverImage = await readCover(cover);
+      await addBook({ ...data, coverImage }).unwrap();
       Swal.fire({
         title: "Book added",
         text: "Your book is uploaded successfully!",
@@ -35,18 +39,18 @@ const AddBook = () => {
         confirmButtonText: "Yes, It's Okay!",
       });
       reset();
-      setimageFileName("");
+      setCover(null);
+      setFileKey((key) => key + 1);
     } catch (error) {
-      console.error(error);
-      alert("Failed to add book. Please try again.");
+      setCoverError(error instanceof Error ? error.message : "Failed to add book. Please try again.");
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setimageFileName(file.name);
-    }
+    const accepted = !file || (coverTypes.split(",").includes(file.type) && file.size > 0 && file.size <= 262144);
+    setCover(accepted ? file ?? null : null);
+    setCoverError(accepted ? "" : coverHelp);
   };
   return (
     <div className="max-w-lg   mx-auto md:p-6 p-3 bg-white rounded-lg shadow-md">
@@ -125,21 +129,22 @@ const AddBook = () => {
           </label>
           <input
             type="file"
-            accept="image/*"
+            accept={coverTypes}
+            key={fileKey}
             onChange={handleFileChange}
             className="mb-2 w-full"
           />
-          {imageFileName && (
-            <p className="text-sm text-gray-500">Selected: {imageFileName}</p>
-          )}
+          {cover && <p className="text-sm text-gray-500">Selected: {cover.name}</p>}
+          {coverError && <p role="alert" className="text-sm text-red-500">{coverError}</p>}
         </div>
 
         {}
         <button
           type="submit"
+          disabled={isSubmitting}
           className="w-full py-2 bg-green-500 text-white font-bold rounded-md"
         >
-          {isLoading ? (
+          {isSubmitting ? (
             <span className="">Adding.. </span>
           ) : (
             <span>Add Book</span>
