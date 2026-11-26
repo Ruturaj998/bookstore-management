@@ -1,10 +1,10 @@
 # MERN Bookstore
 
-![Project Preview](./images/project-preview.png?raw=true)
+![Bookstore storefront in dark mode](./images/storefront-dark.jpg)
 
-|           Cart Page            |           Admin Dashboard           |
+|           Cart Page            |           Admin Panel           |
 | :----------------------------: | :---------------------------------: |
-| ![](./images/cart-preview.png) | ![](./images/dashboard-preview.png) |
+| ![Shopping cart in dark mode](./images/cart-dark.jpg) | ![Demo inventory admin panel in dark mode](./images/admin-dark.jpg) |
 
 <h1 align="center">MERN Bookstore</h1>
 

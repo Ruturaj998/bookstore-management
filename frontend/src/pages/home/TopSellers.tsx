@@ -27,7 +27,7 @@ const TopSellers = () => {
           value={selectedCategory}
           name="category"
           id="category"
-          className="border bg-[#EAEAEA] border-gray-300 rounded-md px-4 py-2 focus:outline-none"
+          className="store-field capitalize"
         >
           <option value="">All genres</option>
           {categories.map((category) => (
