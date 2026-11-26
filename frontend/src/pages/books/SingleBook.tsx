@@ -1,72 +1,22 @@
-import { FiShoppingCart } from "react-icons/fi";
-import { useParams } from "react-router";
-
-import { getImgUrl } from "../../utils/getImgUrl";
-import { useDispatch } from "react-redux";
-import { addToCart } from "../../redux/features/cart/cartSlice";
+import { useParams, Link } from "react-router";
 import { useFetchBookByIdQuery } from "../../redux/features/books/booksApi";
+import BookCard from "./BookCard";
 
-const SingleBook = () => {
+export default function SingleBook() {
   const { id } = useParams();
-  const { data: book, isLoading, isError } = useFetchBookByIdQuery(id);
-
-  const dispatch = useDispatch();
-
-  interface Book {
-    id: string;
-    title: string;
-    author: string;
-    createdAt: string;
-    category: string;
-    description: string;
-    coverImage: string;
-  }
-
-  const handleAddToCart = (product: Book) => {
-    dispatch(addToCart(product));
-  };
-
-  if (isLoading) return <div>Loading...</div>;
-  if (isError) return <div>Error happending to load book info</div>;
+  const { data: book, isLoading, isError } = useFetchBookByIdQuery(id, { skip: !id });
   return (
-    <div className="max-w-lg shadow-md p-5">
-      <h1 className="text-2xl font-bold mb-6">{book.title}</h1>
-
-      <div className="">
-        <div>
-          <img
-            src={`${getImgUrl(book.coverImage)}`}
-            alt={book.title}
-            className="mb-8"
-          />
-        </div>
-
-        <div className="mb-5">
-          <p className="text-gray-700 mb-2">
-            <strong>Author:</strong> {book.author || "admin"}
-          </p>
-          <p className="text-gray-700 mb-4">
-            <strong>Published:</strong>{" "}
-            {new Date(book?.createdAt).toLocaleDateString()}
-          </p>
-          <p className="text-gray-700 mb-4 capitalize">
-            <strong>Category:</strong> {book?.category}
-          </p>
-          <p className="text-gray-700">
-            <strong>Description:</strong> {book.description}
-          </p>
-        </div>
-
-        <button
-          onClick={() => handleAddToCart(book)}
-          className="btn-primary px-6 space-x-1 flex items-center gap-1 "
-        >
-          <FiShoppingCart className="" />
-          <span>Add to Cart</span>
-        </button>
-      </div>
-    </div>
+    <section className="mx-auto max-w-xl space-y-5 py-8">
+      <Link to="/catalog" className="underline">Back to catalog</Link>
+      {isLoading ? <p role="status">Loading book…</p> : isError || !book ? (
+        <h1 className="text-2xl font-semibold">Book unavailable</h1>
+      ) : (
+        <>
+          <h1 className="text-3xl font-semibold">{book.title}</h1>
+          <BookCard book={book} compact />
+          <p className="text-slate-700">{book.description}</p>
+        </>
+      )}
+    </section>
   );
-};
-
-export default SingleBook;
+}

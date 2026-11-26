@@ -1,67 +1,46 @@
-import { FiShoppingCart } from "react-icons/fi";
-import { getImgUrl } from "../../utils/getImgUrl";
-
+import { FiHeart, FiShoppingCart } from "react-icons/fi";
 import { Link } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { getImgUrl } from "../../utils/getImgUrl";
+import { addToCart, toggleSaved } from "../../redux/features/cart/cartSlice";
+import type { store } from "../../redux/store";
 
-import { useDispatch } from "react-redux";
-import { addToCart } from "../../redux/features/cart/cartSlice";
-
-interface Book {
+export interface Book {
   _id: string;
   coverImage: string;
   title: string;
   description: string;
+  category: string;
   newPrice: number;
   oldPrice: number;
 }
 
-const BookCard = ({ book }: { book: Book }) => {
+export default function BookCard({ book, compact = false }: { book: Book; compact?: boolean }) {
   const dispatch = useDispatch();
+  const { cartItems, savedBooks } = useSelector((state: ReturnType<typeof store.getState>) => state.cart);
+  const saved = savedBooks.includes(String(book._id));
+  const inCart = cartItems.some((item) => item._id === book._id);
+  const detailUrl = "/books/" + book._id;
 
-  const handleAddToCart = (product: Book): void => {
-    dispatch(addToCart(product));
-  };
   return (
-    <div className=" rounded-lg transition-shadow duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:h-72  sm:justify-center gap-4">
-        <div className="sm:h-72 sm:flex-shrink-0 border rounded-md">
-          <Link to={`/books/${book._id}`}>
-            <img
-              src={`${getImgUrl(book?.coverImage)}`}
-              alt=""
-              className="w-full bg-cover p-2 rounded-md cursor-pointer hover:scale-105 transition-all duration-200"
-            />
-          </Link>
-        </div>
-
-        <div>
-          <Link to={`/books/${book._id}`}>
-            <h3 className="text-xl font-semibold hover:text-blue-600 mb-3">
-              {book?.title}
-            </h3>
-          </Link>
-          <p className="text-gray-600 mb-5">
-            {book?.description.length > 80
-              ? `${book.description.slice(0, 80)}...`
-              : book?.description}
-          </p>
-          <p className="font-medium mb-5">
-            ${book?.newPrice}{" "}
-            <span className="line-through font-normal ml-2">
-              $ {book?.oldPrice}
-            </span>
-          </p>
-          <button
-            onClick={() => handleAddToCart(book)}
-            className="btn-primary px-6 space-x-1 flex items-center gap-1 "
-          >
-            <FiShoppingCart className="" />
-            <span>Add to Cart</span>
+    <article className={"store-card " + (compact ? "" : "sm:grid sm:grid-cols-[100px_1fr]")}>
+      <Link to={detailUrl} className="store-cover" aria-label={book.title}>
+        <img src={String(getImgUrl(book.coverImage))} alt="" loading="lazy" />
+      </Link>
+      <div className="flex flex-col gap-2 p-3 sm:p-4">
+        <span className="text-xs font-medium capitalize text-slate-600">{book.category}</span>
+        <Link to={detailUrl} className="line-clamp-2 font-semibold hover:underline">{book.title}</Link>
+        {!compact && <p className="line-clamp-2 text-sm text-slate-600">{book.description}</p>}
+        <p className="text-sm font-semibold">${book.newPrice.toFixed(2)} {book.oldPrice > book.newPrice && <del className="ml-1 font-normal text-slate-500">${book.oldPrice.toFixed(2)}</del>}</p>
+        <div className="mt-auto flex flex-wrap gap-2">
+          {inCart ? <Link className="store-button" to="/cart">View cart</Link> : (
+            <button className="store-button" onClick={() => dispatch(addToCart(book))}><FiShoppingCart aria-hidden="true" /> Add to cart</button>
+          )}
+          <button className="store-icon" onClick={() => dispatch(toggleSaved(book._id))} aria-label={saved ? "Remove " + book.title + " from wishlist" : "Save " + book.title + " to wishlist"} aria-pressed={saved}>
+            <FiHeart aria-hidden="true" fill={saved ? "currentColor" : "none"} />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
-};
-
-export default BookCard;
+}

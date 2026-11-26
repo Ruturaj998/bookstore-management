@@ -12,3 +12,16 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(booksApi.middleware, ordersApi.middleware),
 })
+
+let previousCart = store.getState().cart;
+store.subscribe(() => {
+  const cart = store.getState().cart;
+  if (cart === previousCart) return;
+  previousCart = cart;
+  try {
+    localStorage.setItem('bookstore.cart', JSON.stringify(cart.cartItems));
+    localStorage.setItem('bookstore.wishlist', JSON.stringify(cart.savedBooks));
+  } catch {
+    // The current session remains usable when browser storage is unavailable.
+  }
+})

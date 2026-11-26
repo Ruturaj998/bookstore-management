@@ -2,3 +2,15 @@
 @import 'swiper/css';
 @import 'swiper/css/navigation';
 @import 'swiper/css/pagination';
+body { background: #faf9f5; color: #17251e; }
+.store-card { border: 1px solid #e7e5df; border-radius: 0.9rem; background: white; }
+.store-cover { display: grid; place-items: center; min-width: 0; padding: 0.75rem; border-radius: 0.85rem; background: #efeee8; }
+.store-cover img { width: 100%; height: 9rem; object-fit: contain; }
+.store-field { border: 1px solid #a8a9a0; border-radius: 0.55rem; background: white; padding: 0.5rem 0.75rem; }
+.store-button, .store-icon { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 0.55rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.store-button { background: #f3cf70; color: #18281e; }
+.store-button:hover { background: #f7dd9b; }
+.store-button:disabled { cursor: wait; opacity: 0.6; }
+.store-icon { border: 1px solid #d8dcd4; background: white; color: #164b35; }
+.store-icon:hover, .store-icon[aria-pressed="true"] { background: #e7f1e9; }
+:focus-visible { outline: 2px solid #15724d; outline-offset: 3px; }

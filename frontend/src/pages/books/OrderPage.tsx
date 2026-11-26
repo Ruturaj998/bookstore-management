@@ -1,8 +1,10 @@
 import { useGetOrderByEmailQuery } from "../../redux/features/orders/ordersApi";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 
 const OrderPage = () => {
   const { currentUser } = useAuth();
+  const { state } = useLocation();
 
   interface Order {
     _id: string;
@@ -29,9 +31,10 @@ const OrderPage = () => {
   if (isError) return <div>Error geting orders data</div>;
   return (
     <div className="container mx-auto p-6">
-      <h2 className="text-2xl font-semibold mb-4">Your Orders</h2>
+      <h1 className="text-2xl font-semibold mb-4">Your orders</h1>
+      {state?.placed && <p role="status" className="mb-4 text-emerald-800">Order placed successfully.</p>}
       {orders.length === 0 ? (
-        <div>No orders found!</div>
+        <p>No orders yet. <Link className="underline" to="/catalog">Browse books</Link></p>
       ) : (
         <div>
           {orders.map((order: Order, index: number) => (

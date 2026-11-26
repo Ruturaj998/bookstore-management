@@ -1,69 +1,76 @@
+import { FiArrowRight, FiHeart, FiShoppingBag } from "react-icons/fi";
+import { Link } from "react-router";
 import { useAuth } from "../../../context/AuthContext";
+import { useFetchAllBooksQuery } from "../../../redux/features/books/booksApi";
 import { useGetOrderByEmailQuery } from "../../../redux/features/orders/ordersApi";
+import type { Book } from "../../books/BookCard";
 
-const UserDashboard = () => {
+interface Order {
+  _id: string;
+  createdAt?: string;
+  totalPrice: number | string;
+  productIds: Array<string | number>;
+}
+
+const currency = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });
+const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
+export default function UserDashboard() {
   const { currentUser } = useAuth();
-
-  interface Order {
-    createdAt: string;
-    _id: string;
-    name: string;
-    email: string;
-    phone: string;
-    totalPrice: number;
-    address: {
-      city: string;
-      state: string;
-      country: string;
-      zipcode: string;
-    };
-    productIds: string[];
-  }
-
-  const {
-    data: orders = [],
-    isLoading,
-    isError,
-  } = useGetOrderByEmailQuery(currentUser?.email);
-
-  if (isLoading) return <div>Loading...</div>;
-  if (isError) return <div>Error getting orders data</div>;
+  const email = currentUser?.email;
+  const { data, isLoading, isError, refetch } = useGetOrderByEmailQuery(email, { skip: !email });
+  const { data: books = [] } = useFetchAllBooksQuery({});
+  const titles = new Map((books as Book[]).map((book) => [String(book._id), book.title]));
+  const recent = [...((data ?? []) as Order[])]
+    .sort((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))
+    .slice(0, 3);
+  const name = currentUser?.displayName?.trim();
 
   return (
-    <div className=" bg-gray-100 py-16">
-      <div className="max-w-4xl mx-auto bg-white shadow-md rounded-lg p-6">
-        <h1 className="text-2xl font-bold mb-4">User Dashboard</h1>
-        <p className="text-gray-700 mb-6">
-          Welcome, {currentUser?.email ?? "User"}! Here are your recent orders:
-        </p>
-
-        <div className="mt-6">
-          <h2 className="text-xl font-semibold mb-4">Your Orders</h2>
-          {orders.length > 0 ? (
-            <ul className="space-y-4">
-              {orders.map((order: Order) => (
-                <li
-                  key={order._id}
-                  className="bg-gray-50 p-4 rounded-lg shadow-sm space-y-1"
-                >
-                  <p className="font-medium">Order ID: {order._id}</p>
-                  <p>Date: {new Date(order?.createdAt).toLocaleDateString()}</p>
-                  <p>Total: ${order.totalPrice}</p>
-                  {order.productIds.map((productId) => (
-                    <p key={productId} className="ml-1">
-                      {productId}
-                    </p>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-gray-600">You have no recent orders.</p>
-          )}
+    <section className="mx-auto max-w-4xl space-y-6 py-6 sm:py-10">
+      <header className="rounded-2xl bg-emerald-950 p-6 text-white sm:p-9">
+        <h1 className="font-serif text-3xl sm:text-4xl">My account</h1>
+        {name && <p className="mt-2 text-emerald-100">Welcome back, {name}.</p>}
+      </header>
+      <nav aria-label="Account shortcuts" className="grid gap-3 sm:grid-cols-2">
+        <Link to="/wishlist" className="store-card flex items-center gap-3 p-4 font-medium hover:bg-emerald-50">
+          <FiHeart aria-hidden="true" /> Wishlist <FiArrowRight aria-hidden="true" className="ml-auto" />
+        </Link>
+        <Link to="/cart" className="store-card flex items-center gap-3 p-4 font-medium hover:bg-emerald-50">
+          <FiShoppingBag aria-hidden="true" /> Shopping cart <FiArrowRight aria-hidden="true" className="ml-auto" />
+        </Link>
+      </nav>
+      <section className="store-card p-5 sm:p-7" aria-labelledby="recent-orders">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="recent-orders" className="text-xl font-semibold">Recent orders</h2>
+          {recent.length > 0 && <Link to="/orders" className="text-sm font-medium underline">View all orders</Link>}
         </div>
-      </div>
-    </div>
+        {isLoading ? <p role="status">Loading orders…</p> : isError ? (
+          <p role="alert">Couldn’t load your orders. <button type="button" onClick={() => void refetch()} className="underline">Try again</button></p>
+        ) : recent.length ? (
+          <ul className="divide-y divide-stone-200">
+            {recent.map((order) => {
+              const bookNames = order.productIds.map((id) => titles.get(String(id))).filter(Boolean);
+              const count = order.productIds.length;
+              const date = Date.parse(order.createdAt ?? "");
+              return (
+                <li key={order._id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
+                  <div className="min-w-0">
+                    <p className="font-medium">{bookNames.length === count && count > 0 ? bookNames.join(", ") : `${count} ${count === 1 ? "book" : "books"}`}</p>
+                    {Number.isFinite(date) && <time className="text-sm text-slate-600" dateTime={order.createdAt}>{dates.format(date)}</time>}
+                  </div>
+                  <p className="font-semibold">{currency.format(Number(order.totalPrice))}</p>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-slate-600">You haven’t placed an order yet.</p>
+            <Link className="store-button" to="/catalog">Browse books</Link>
+          </div>
+        )}
+      </section>
+    </section>
   );
-};
-
-export default UserDashboard;
+}

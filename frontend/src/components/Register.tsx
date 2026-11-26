@@ -1,5 +1,6 @@
+import { isPreview } from "../utils/preview";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { FaGoogle } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +10,8 @@ const Register = () => {
   const { registerUser, signInWithGoogle } = useAuth();
   const { register, handleSubmit } = useForm<FormData>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { enterDemo } = useAuth();
 
   interface FormData {
     email: string;
@@ -35,6 +38,17 @@ const Register = () => {
       console.error(error);
     }
   };
+  if (isPreview) {
+    return <section className="store-card mx-auto my-12 max-w-md space-y-4 p-8">
+      <h1 className="text-2xl font-semibold">Try the bookstore</h1>
+      <p className="text-slate-600">Use a demo account to explore checkout and order history on this device.</p>
+      <button className="store-button" onClick={() => {
+        enterDemo();
+        navigate(location.state?.from ?? "/", { replace: true });
+      }}>Continue as demo reader</button>
+    </section>;
+  }
+
   return (
     <div className="h-[calc(100vh-120px)] flex justify-center items-center ">
       <div className="w-full max-w-sm mx-auto bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">

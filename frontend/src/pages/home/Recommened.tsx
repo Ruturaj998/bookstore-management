@@ -2,20 +2,13 @@ import { Swiper, SwiperSlide } from "swiper/react";
 
 import { Pagination, Navigation } from "swiper/modules";
 
+import type { Book } from "../books/BookCard";
 import BookCard from "../books/BookCard";
 import { useFetchAllBooksQuery } from "../../redux/features/books/booksApi";
 
 const Recommened = () => {
   const { data: books = [] } = useFetchAllBooksQuery({});
 
-  interface Book {
-    _id: string;
-    coverImage: string;
-    title: string;
-    description: string;
-    newPrice: number;
-    oldPrice: number;
-  }
 
   return (
     <div className="py-16">

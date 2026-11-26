@@ -6,7 +6,6 @@ import news1 from "../../assets/news/news-1.png";
 import news2 from "../../assets/news/news-2.png";
 import news3 from "../../assets/news/news-3.png";
 import news4 from "../../assets/news/news-4.png";
-import { Link } from "react-router";
 
 const news = [
   {
@@ -72,15 +71,15 @@ const News = () => {
         modules={[Pagination, Navigation]}
         className="mySwiper"
       >
-        {news.map((item, index) => (
-          <SwiperSlide key={index}>
+        {news.map((item) => (
+          <SwiperSlide key={item.id}>
             <div className="flex flex-col sm:flex-row sm:justify-between items-center gap-12">
               <div className="py-4">
-                <Link to="/">
-                  <h3 className="text-lg font-medium hover:text-blue-500 mb-4">
+                <div>
+                  <h3 className="text-lg font-medium mb-4">
                     {item.title}
                   </h3>
-                </Link>
+                </div>
                 <div className="w-12 h-[4px] bg-primary mb-5"></div>
                 <p className="text-sm text-gray-600">{item.description}</p>
               </div>

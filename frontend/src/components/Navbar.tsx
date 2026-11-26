@@ -1,142 +1,51 @@
-import { Link } from "react-router";
-import {
-  HiMiniBars3CenterLeft,
-  HiOutlineHeart,
-  HiOutlineShoppingCart,
-} from "react-icons/hi2";
-import { IoSearchOutline } from "react-icons/io5";
-import { HiOutlineUser } from "react-icons/hi";
-
-import avatarImg from "../assets/avatar.png";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { FiBookOpen, FiHeart, FiSearch, FiShoppingBag, FiUser } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { useAuth } from "../context/AuthContext";
+import type { store } from "../redux/store";
 
-const navigation = [
-  { name: "Dashboard", href: "/user-dashboard" },
-  { name: "Orders", href: "/orders" },
-  { name: "Cart Page", href: "/cart" },
-  { name: "Check Out", href: "/checkout" },
-];
-
-const Navbar = () => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  interface CartItem {
-    id: string;
-    name: string;
-    price: number;
-    quantity: number;
-  }
-
-  const cartItems = useSelector(
-    (state: { cart: { cartItems: CartItem[] } }) => state.cart.cartItems
-  );
-
+export default function Navbar() {
+  const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const { currentUser, logout } = useAuth();
+  const { cartItems, savedBooks } = useSelector((state: ReturnType<typeof store.getState>) => state.cart);
+  const navigate = useNavigate();
 
-  const handleLogOut = () => {
-    logout();
+  const search = (event: FormEvent) => {
+    event.preventDefault();
+    const text = query.trim();
+    navigate(text ? "/catalog?" + new URLSearchParams({ q: text }) : "/catalog");
   };
 
-  const token = localStorage.getItem("token");
-
   return (
-    <header className="max-w-screen-2xl mx-auto px-4 py-6">
-      <nav className="flex justify-between items-center">
-        {}
-        <div className="flex items-center md:gap-16 gap-4">
-          <Link to="/">
-            <HiMiniBars3CenterLeft className="size-6" />
-          </Link>
-
-          {}
-          <div className="relative sm:w-72 w-40 space-x-2">
-            <IoSearchOutline className="absolute inline-block left-3 inset-y-2" />
-
-            <input
-              type="text"
-              placeholder="Search here"
-              className="bg-[#EAEAEA] w-full py-1 md:px-8 px-6 rounded-md focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {}
-        <div className="relative flex items-center md:space-x-3 space-x-2">
-          <div>
-            {currentUser ? (
-              <>
-                <button onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
-                  <img
-                    src={avatarImg}
-                    alt=""
-                    className={`size-7 rounded-full ${
-                      currentUser ? "ring-2 ring-blue-500" : ""
-                    }`}
-                  />
-                </button>
-                {}
-                {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-md z-40">
-                    <ul className="py-2">
-                      {navigation.map((item) => (
-                        <li
-                          key={item.name}
-                          onClick={() => setIsDropdownOpen(false)}
-                        >
-                          <Link
-                            to={item.href}
-                            className="block px-4 py-2 text-sm hover:bg-gray-100"
-                          >
-                            {item.name}
-                          </Link>
-                        </li>
-                      ))}
-                      <li>
-                        <button
-                          onClick={handleLogOut}
-                          className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
-                        >
-                          Logout
-                        </button>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </>
-            ) : token ? (
-              <Link to="/dashboard" className="border-b-2 border-primary">
-                Dashboard
-              </Link>
-            ) : (
-              <Link to="/login">
-                {" "}
-                <HiOutlineUser className="size-6" />
-              </Link>
-            )}
-          </div>
-
-          <button className="hidden sm:block">
-            <HiOutlineHeart className="size-6" />
-          </button>
-
-          <Link
-            to="/cart"
-            className="bg-primary p-1 sm:px-6 px-2 flex items-center rounded-sm"
-          >
-            <HiOutlineShoppingCart className="" />
-            {cartItems.length > 0 ? (
-              <span className="text-sm font-semibold sm:ml-1">
-                {cartItems.length}
-              </span>
-            ) : (
-              <span className="text-sm font-semibold sm:ml-1">0</span>
-            )}
-          </Link>
+    <header className="border-b border-stone-200 bg-white">
+      <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-4 sm:gap-6">
+        <Link to="/" className="flex items-center gap-2 font-semibold text-emerald-950"><FiBookOpen aria-hidden="true" /> Ruturaj’s Bookstore</Link>
+        <Link to="/catalog" className="text-sm font-medium hover:underline">Browse</Link>
+        <form role="search" onSubmit={search} className="order-last flex min-w-0 flex-grow gap-1 sm:order-none">
+          <input className="store-field min-w-0 flex-1" type="search" aria-label="Search books" placeholder="Search books" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <button type="submit" className="store-icon" aria-label="Submit search"><FiSearch /></button>
+        </form>
+        <div className="relative ml-auto flex items-center gap-2">
+          <Link to="/wishlist" className="store-icon" aria-label={"Wishlist, " + savedBooks.length + " books"}><FiHeart aria-hidden="true" />{savedBooks.length}</Link>
+          <Link to="/cart" className="store-icon" aria-label={"Cart, " + cartItems.length + " books"}><FiShoppingBag aria-hidden="true" />{cartItems.length}</Link>
+          {currentUser ? (
+            <>
+              <button className="store-icon" aria-label="Account" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><FiUser /></button>
+              {menuOpen && <div className="store-card absolute right-0 top-full z-30 mt-2 grid w-44 gap-3 p-4">
+                <Link to="/user-dashboard" onClick={() => setMenuOpen(false)}>My account</Link>
+                <Link to="/orders" onClick={() => setMenuOpen(false)}>Orders</Link>
+                <button className="text-left hover:underline" onClick={async () => {
+                  await logout();
+                  setMenuOpen(false);
+                  navigate("/");
+                }}>Sign out</button>
+              </div>}
+            </>
+          ) : <Link to="/login" className="store-icon" aria-label="Sign in"><FiUser /></Link>}
         </div>
       </nav>
     </header>
   );
-};
-
-export default Navbar;
+}

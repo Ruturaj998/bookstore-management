@@ -1,5 +1,9 @@
-function getImgUrl (name: string) {
-    return new URL(`../assets/books/${name}`, import.meta.url)
-}
+const covers = import.meta.glob<string>("../assets/books/*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
-export {getImgUrl}
+export function getImgUrl(name: string) {
+  return covers["../assets/books/" + name] ?? covers["../assets/books/book-1.png"];
+}
